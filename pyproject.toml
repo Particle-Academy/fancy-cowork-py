@@ -1,0 +1,85 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+# The repository is `fancy-cowork-py`; the distribution drops the suffix, like
+# every other Python package in the kit (publishing.md).
+name = "fancy-cowork"
+version = "0.1.0"
+description = "Co-working sessions for people and agents who share one live UI: intents, presence and ranked, baton or free control, decided on your server and denied by default. Standard library only."
+readme = "README.md"
+# Matches every other Python package in the kit.
+requires-python = ">=3.11"
+# PEP 639: an SPDX expression, and NO license classifier.
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Particle Academy" }]
+keywords = [
+    "co-working",
+    "co-browsing",
+    "collaboration",
+    "presence",
+    "cursors",
+    "human-in-the-loop",
+    "agents",
+    "fancy",
+    "particle-academy",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Communications",
+    "Typing :: Typed",
+]
+
+# ZERO runtime dependencies. A CI job proves the package and its whole suite run
+# with nothing but pytest installed.
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/Particle-Academy/fancy-cowork-py"
+Issues = "https://github.com/Particle-Academy/fancy-cowork-py/issues"
+Source = "https://github.com/Particle-Academy/fancy-cowork-py"
+
+[dependency-groups]
+test = ["pytest>=8.0"]
+lint = ["ruff>=0.16"]
+typecheck = ["mypy>=1.11"]
+dev = [{ include-group = "test" }, { include-group = "lint" }, { include-group = "typecheck" }]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fancy_cowork"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/tests", "/scripts", "/conformance", "/README.md", "/CHANGELOG.md", "/AGENTS.md", "/LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
+# importlib mode pairs with src-layout: the tests exercise the INSTALLED package.
+addopts = "--import-mode=importlib -ra"
+filterwarnings = ["error"]
+
+[tool.ruff]
+line-length = 120
+src = ["src", "tests"]
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF", "N", "C4", "PT"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["PT011", "PT012", "PT018", "RUF001"]
+"tests/sabotage.py" = ["E501"]
+
+[tool.mypy]
+python_version = "3.11"
+packages = ["fancy_cowork"]
+mypy_path = "src"
+strict = true

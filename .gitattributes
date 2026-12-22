@@ -1,0 +1,5 @@
+# Line endings are pinned, not left to a clone's core.autocrlf: the shared table is
+# compared byte for byte, by SHA-256, with the copies the PHP and Node packages carry.
+* text=auto eol=lf
+conformance/*.json -text
+tests/fixtures/*.json -text
