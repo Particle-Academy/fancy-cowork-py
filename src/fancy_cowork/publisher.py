@@ -7,6 +7,7 @@ from __future__ import annotations
 import http.client
 import json
 import re
+import ssl
 import time
 from collections.abc import Callable, Mapping, Sequence
 from email.utils import parsedate_to_datetime
@@ -130,6 +131,11 @@ class PusherPublisher:
         try:
             try:
                 connection.connect()
+            except ssl.SSLCertVerificationError as error:
+                raise PublishError(
+                    f"Publishing `{event}` failed: the server's certificate could not be verified "
+                    f"({getattr(error, 'verify_message', '') or error.strerror}); nothing was sent."
+                ) from None
             except OSError:
                 return None, None
             headers = {"Content-Type": "application/json", "Accept": "application/json"}

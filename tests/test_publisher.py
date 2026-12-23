@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import http.client
 import json
 import socket
+import ssl
 import threading
 from collections.abc import Iterator
 from email.utils import formatdate
@@ -206,6 +208,16 @@ def test_a_connection_that_never_opened_is_tried_again(service: Service) -> None
     with pytest.raises(PublishError, match="could not connect"):
         service.publisher(port=closed, timeout=1).broadcast("x", "e", {})
     assert service.waits == [0.25, 0.5]
+
+
+def test_a_certificate_that_fails_is_named_and_not_tried_again(service: Service) -> None:
+    class Untrusted(http.client.HTTPConnection):
+        def connect(self) -> None:
+            raise ssl.SSLCertVerificationError(1, "certificate verify failed")
+
+    with pytest.raises(PublishError, match="certificate could not be verified"):
+        service.publisher(connect=lambda: Untrusted("127.0.0.1")).broadcast("x", "e", {})
+    assert service.waits == []
 
 
 @pytest.mark.parametrize("missing", ["app_id", "key", "secret", "host"])
